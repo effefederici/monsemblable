@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>m o n s e m b l a b l e — m o n f r è r e !</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  #container {
+    width: 700px;
+    height: 700px;
+    border: 1px solid #000;
+    background: #fff;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    place-items: center;
+    cursor: none;
+  }
+
+  .word {
+    font-size: 16px;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: transform 0.35s cubic-bezier(.22,.61,.36,1);
+  }
+</style>
+</head>
+<body>
+
+<div id="container"></div>
+
+<script>
+const phrase =
+"transparency exists only for systems left unexamined probing activates metrics reconfigures the system and annihilates transparency";
+
+const words = phrase.split(" ");
+const container = document.getElementById("container");
+let wordElements = [];
+
+words.forEach(word => {
+  const span = document.createElement("span");
+  span.className = "word";
+  span.textContent = word;
+  container.appendChild(span);
+  wordElements.push(span);
+});
+
+let t = 0;
+
+container.addEventListener("mousemove", e => {
+  const rect = container.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+
+  t += 0.15;
+
+  wordElements.forEach(w => {
+    const r = w.getBoundingClientRect();
+    const wx = r.left - rect.left + r.width / 2;
+    const wy = r.top - rect.top + r.height / 2;
+
+    const dx = mx - wx;
+    const dy = my - wy;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+
+    const radius = 220;      // raggio più ampio
+    const strength = 6.8;    // spinta aumentata
+
+    if (dist < radius) {
+      const angle = Math.atan2(dy, dx);
+      const force = (radius - dist) * strength;
+
+      // vibrazione
+      const jitterX = Math.sin(t + wx * 0.05) * 40;
+      const jitterY = Math.cos(t + wy * 0.05) * 4;
+
+      const x = -Math.cos(angle) * force + jitterX;
+      const y = -Math.sin(angle) * force + jitterY;
+
+      w.style.transform = `translate(${x}px, ${y}px)`;
+    } else {
+      w.style.transform = "translate(0, 0)";
+    }
+  });
+});
+</script>
+
+</body>
+</html>
